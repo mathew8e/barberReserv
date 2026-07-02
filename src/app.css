@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+	html {
+		font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+	}
+
+	body {
+		/* Subtle felt-like grain over the charcoal base */
+		background-image:
+			radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.035) 1px, transparent 0);
+		background-size: 3px 3px;
+	}
+}
+
+@layer components {
+	.panel {
+		@apply rounded-xl2 border border-charcoal-700/60 bg-charcoal-900/80 shadow-felt backdrop-blur;
+	}
+
+	.btn-brass {
+		@apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-brass-300 to-brass-500 px-5 py-3 text-sm font-semibold text-charcoal-950 shadow-md transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40;
+	}
+
+	.btn-ghost {
+		@apply inline-flex items-center justify-center gap-2 rounded-full border border-charcoal-600 bg-charcoal-800/60 px-5 py-3 text-sm font-medium text-parchment/90 transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40;
+	}
+}
+
+/* Hide scrollbars on the mobile shell without disabling scroll */
+.no-scrollbar::-webkit-scrollbar {
+	display: none;
+}
+.no-scrollbar {
+	-ms-overflow-style: none;
+	scrollbar-width: none;
+}

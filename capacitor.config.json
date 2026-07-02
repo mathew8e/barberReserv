@@ -1,0 +1,11 @@
+{
+	"appId": "com.barberreserv.app",
+	"appName": "BarberReserv",
+	"webDir": "build",
+	"ios": {
+		"contentInset": "automatic"
+	},
+	"server": {
+		"androidScheme": "https"
+	}
+}
