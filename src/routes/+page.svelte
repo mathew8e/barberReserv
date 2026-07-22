@@ -3,7 +3,7 @@
     import { CalendarDays } from "lucide-svelte";
 
     const HERO_IMAGE =
-        "https://i.pinimg.com/1200x/8d/e9/6a/8de96a50469742b81f14fcfa8765e80d.jpg";
+        "https://i.pinimg.com/1200x/07/76/c5/0776c516c69563473e7798e23001afd2.jpg";
 </script>
 
 <svelte:head>
