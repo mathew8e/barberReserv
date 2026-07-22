@@ -1,0 +1,17 @@
+{
+	"name": "BarberReserv — Barber Dashboard",
+	"short_name": "BarberReserv",
+	"description": "Manage bookings, customers, and availability.",
+	"id": "/barber",
+	"start_url": "/barber",
+	"scope": "/",
+	"display": "standalone",
+	"orientation": "portrait",
+	"background_color": "#0b0d0e",
+	"theme_color": "#131619",
+	"icons": [
+		{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+		{ "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+		{ "src": "/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+	]
+}

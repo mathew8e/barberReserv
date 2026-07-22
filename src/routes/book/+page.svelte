@@ -3,7 +3,7 @@
 	import { getEventTypes, getSlots, createBooking } from '$lib/cal';
 	import { createAccount, barberProfile } from '$lib/stores';
 	import CalendarGrid from '$lib/components/book/CalendarGrid.svelte';
-	import { Scissors, Sparkles, ChevronLeft, Loader2, Check, ShieldCheck } from 'lucide-svelte';
+	import { Scissors, Sparkles, ChevronLeft, Loader2, Check, ShieldCheck, AlertTriangle } from 'lucide-svelte';
 
 	const STEP_LABELS = ['Service', 'Time', 'Confirm'];
 	const ICONS = { haircut: Scissors, 'beard-grooming': Sparkles, 'cut-beard-combo': Scissors };
@@ -11,37 +11,58 @@
 	let step = $state(1);
 	let services = $state([]);
 	let servicesLoading = $state(true);
+	let servicesError = $state(null);
 
 	let selectedService = $state(null);
 	let selectedDate = $state(null);
 	let selectedSlot = $state(null);
 	let slots = $state([]);
 	let slotsLoading = $state(false);
+	let slotsError = $state(null);
 
 	let name = $state('');
 	let email = $state('');
 	let wantsAccount = $state(true);
 	let submitting = $state(false);
+	let submitError = $state(null);
 	let confirmedBooking = $state(null);
 
-	onMount(async () => {
-		services = await getEventTypes();
-		servicesLoading = false;
-	});
+	async function loadServices() {
+		servicesLoading = true;
+		servicesError = null;
+		try {
+			services = await getEventTypes();
+		} catch (e) {
+			servicesError = e.message;
+		} finally {
+			servicesLoading = false;
+		}
+	}
 
-	$effect(() => {
+	onMount(loadServices);
+
+	function loadSlots() {
 		if (!selectedService || !selectedDate) return;
 		selectedSlot = null;
 		slotsLoading = true;
+		slotsError = null;
 		getSlots({
 			eventTypeId: selectedService.id,
 			dateStr: selectedDate,
 			durationMinutes: selectedService.lengthInMinutes
-		}).then((s) => {
-			slots = s;
-			slotsLoading = false;
-		});
-	});
+		})
+			.then((s) => {
+				slots = s;
+			})
+			.catch((e) => {
+				slotsError = e.message;
+			})
+			.finally(() => {
+				slotsLoading = false;
+			});
+	}
+
+	$effect(loadSlots);
 
 	function pickService(service) {
 		selectedService = service;
@@ -57,16 +78,22 @@
 	async function submitBooking() {
 		if (!name || !email || !selectedSlot) return;
 		submitting = true;
-		const booking = await createBooking({
-			eventTypeId: selectedService.id,
-			start: selectedSlot.time,
-			name,
-			email
-		});
-		if (wantsAccount) createAccount({ name, email });
-		confirmedBooking = booking;
-		submitting = false;
-		step = 4;
+		submitError = null;
+		try {
+			const booking = await createBooking({
+				eventTypeId: selectedService.id,
+				start: selectedSlot.time,
+				name,
+				email
+			});
+			if (wantsAccount) createAccount({ name, email });
+			confirmedBooking = booking;
+			step = 4;
+		} catch (e) {
+			submitError = e.message;
+		} finally {
+			submitting = false;
+		}
 	}
 
 	function startOver() {
@@ -88,6 +115,8 @@
 
 <svelte:head>
 	<title>Book an appointment — {$barberProfile.shopName}</title>
+	<link rel="manifest" href="/manifest-book.webmanifest" />
+	<meta name="apple-mobile-web-app-title" content={$barberProfile.shopName} />
 </svelte:head>
 
 <div class="mx-auto min-h-screen max-w-lg px-5 pb-16 pt-10">
@@ -127,6 +156,13 @@
 		<div class="space-y-3">
 			{#if servicesLoading}
 				<div class="flex justify-center py-16 text-charcoal-500"><Loader2 class="animate-spin" size={24} /></div>
+			{:else if servicesError}
+				<div class="panel flex flex-col items-center gap-3 px-4 py-10 text-center">
+					<AlertTriangle size={22} class="text-brass-400" />
+					<p class="text-sm text-parchment">Couldn't load services</p>
+					<p class="text-xs text-charcoal-500">{servicesError}</p>
+					<button type="button" class="btn-ghost mt-1" onclick={loadServices}>Retry</button>
+				</div>
 			{:else}
 				{#each services as service (service.id)}
 					{@const Icon = ICONS[service.slug] ?? Scissors}
@@ -160,6 +196,13 @@
 					<p class="mb-2 text-sm font-medium text-parchment">{formatDate(selectedDate)}</p>
 					{#if slotsLoading}
 						<div class="flex justify-center py-8 text-charcoal-500"><Loader2 class="animate-spin" size={20} /></div>
+					{:else if slotsError}
+						<div class="panel flex flex-col items-center gap-3 px-4 py-8 text-center">
+							<AlertTriangle size={22} class="text-brass-400" />
+							<p class="text-sm text-parchment">Couldn't load times</p>
+							<p class="text-xs text-charcoal-500">{slotsError}</p>
+							<button type="button" class="btn-ghost mt-1" onclick={loadSlots}>Retry</button>
+						</div>
 					{:else if slots.length === 0}
 						<p class="py-6 text-center text-sm text-charcoal-500">No open slots this day — try another date.</p>
 					{:else}
@@ -225,6 +268,9 @@
 				</span>
 			</label>
 
+			{#if submitError}
+				<p class="text-center text-xs text-brass-400">{submitError}</p>
+			{/if}
 			<button type="submit" class="btn-brass w-full" disabled={submitting}>
 				{#if submitting}
 					<Loader2 size={16} class="animate-spin" /> Booking…

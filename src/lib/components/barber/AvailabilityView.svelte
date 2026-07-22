@@ -1,28 +1,45 @@
 <script>
 	import { onMount } from 'svelte';
 	import { getAvailabilitySchedule, updateAvailabilitySchedule, isConfigured } from '$lib/cal';
-	import { Loader2, Check } from 'lucide-svelte';
+	import { Loader2, Check, AlertTriangle } from 'lucide-svelte';
 
 	const SCHEDULE_ID = import.meta.env.VITE_CALCOM_SCHEDULE_ID || 1;
 
 	let days = $state([]);
 	let loading = $state(true);
+	let loadError = $state(null);
 	let saving = $state(false);
+	let saveError = $state(null);
 	let justSaved = $state(false);
 
-	onMount(async () => {
-		const schedule = await getAvailabilitySchedule(SCHEDULE_ID);
-		days = schedule.availability;
-		loading = false;
-	});
+	async function load() {
+		loading = true;
+		loadError = null;
+		try {
+			const schedule = await getAvailabilitySchedule(SCHEDULE_ID);
+			days = schedule.availability;
+		} catch (e) {
+			loadError = e.message;
+		} finally {
+			loading = false;
+		}
+	}
+
+	onMount(load);
 
 	async function save() {
 		saving = true;
+		saveError = null;
 		justSaved = false;
-		await updateAvailabilitySchedule(SCHEDULE_ID, days);
-		saving = false;
-		justSaved = true;
-		setTimeout(() => (justSaved = false), 2200);
+		try {
+			await updateAvailabilitySchedule(SCHEDULE_ID, days);
+			justSaved = true;
+			setTimeout(() => (justSaved = false), 2200);
+		} catch (e) {
+			saveError = e.message;
+		} finally {
+			saving = false;
+		}
 	}
 </script>
 
@@ -38,6 +55,13 @@
 	{#if loading}
 		<div class="flex justify-center py-16 text-charcoal-500">
 			<Loader2 class="animate-spin" size={24} />
+		</div>
+	{:else if loadError}
+		<div class="panel flex flex-col items-center gap-3 px-4 py-10 text-center">
+			<AlertTriangle size={22} class="text-brass-400" />
+			<p class="text-sm text-parchment">Couldn't load availability</p>
+			<p class="text-xs text-charcoal-500">{loadError}</p>
+			<button type="button" class="btn-ghost mt-1" onclick={load}>Retry</button>
 		</div>
 	{:else}
 		<ul class="panel divide-y divide-charcoal-700/60">
@@ -81,6 +105,9 @@
 			{/each}
 		</ul>
 
+		{#if saveError}
+			<p class="text-center text-xs text-brass-400">{saveError}</p>
+		{/if}
 		<button type="button" class="btn-brass w-full" onclick={save} disabled={saving}>
 			{#if saving}
 				<Loader2 size={16} class="animate-spin" /> Saving…

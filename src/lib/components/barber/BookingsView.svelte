@@ -2,20 +2,30 @@
 	import { onMount } from 'svelte';
 	import { getBookings, getEventTypes, cancelBooking, patchEventTypeDuration } from '$lib/cal';
 	import { completedBookingIds, markBookingCompleted, barberProfile } from '$lib/stores';
-	import { Check, X, Loader2 } from 'lucide-svelte';
+	import { Check, X, Loader2, AlertTriangle } from 'lucide-svelte';
 
 	let bookings = $state([]);
 	let loading = $state(true);
+	let error = $state(null);
 	let eventTypeId = $state(null);
 	let savingDuration = $state(false);
 	let cancellingUid = $state(null);
 
-	onMount(async () => {
-		const [b, types] = await Promise.all([getBookings(), getEventTypes()]);
-		bookings = b.sort((a, c) => a.start.localeCompare(c.start));
-		eventTypeId = types[0]?.id ?? null;
-		loading = false;
-	});
+	async function load() {
+		loading = true;
+		error = null;
+		try {
+			const [b, types] = await Promise.all([getBookings(), getEventTypes()]);
+			bookings = b.sort((a, c) => a.start.localeCompare(c.start));
+			eventTypeId = types[0]?.id ?? null;
+		} catch (e) {
+			error = e.message;
+		} finally {
+			loading = false;
+		}
+	}
+
+	onMount(load);
 
 	async function handleCancel(uid) {
 		cancellingUid = uid;
@@ -76,6 +86,13 @@
 	{#if loading}
 		<div class="flex justify-center py-16 text-charcoal-500">
 			<Loader2 class="animate-spin" size={24} />
+		</div>
+	{:else if error}
+		<div class="panel flex flex-col items-center gap-3 px-4 py-10 text-center">
+			<AlertTriangle size={22} class="text-brass-400" />
+			<p class="text-sm text-parchment">Couldn't load bookings</p>
+			<p class="text-xs text-charcoal-500">{error}</p>
+			<button type="button" class="btn-ghost mt-1" onclick={load}>Retry</button>
 		</div>
 	{:else if bookings.length === 0}
 		<p class="py-16 text-center text-sm text-charcoal-500">No appointments today. Enjoy the downtime.</p>

@@ -19,13 +19,25 @@ function mockDelay(value) {
 	return new Promise((resolve) => setTimeout(() => resolve(value), MOCK_LATENCY));
 }
 
-async function request(path, { method = 'GET', body, version = '2024-08-13' } = {}) {
+/**
+ * Cal.com v2 pins a distinct `cal-api-version` per resource — sending the
+ * wrong one for a given endpoint gets rejected outright. Values below are
+ * per Cal.com's v2 API reference (one per resource family).
+ */
+const API_VERSIONS = {
+	'event-types': '2024-06-14',
+	slots: '2024-09-04',
+	bookings: '2024-08-13',
+	schedules: '2024-06-11'
+};
+
+async function request(path, { method = 'GET', body, resource } = {}) {
 	const res = await fetch(`${API_URL}${path}`, {
 		method,
 		headers: {
 			'Content-Type': 'application/json',
 			Authorization: `Bearer ${API_KEY}`,
-			'cal-api-version': version
+			'cal-api-version': API_VERSIONS[resource]
 		},
 		body: body ? JSON.stringify(body) : undefined
 	});
@@ -50,7 +62,7 @@ const MOCK_EVENT_TYPES = [
 
 export async function getEventTypes() {
 	if (!isConfigured) return mockDelay(structuredClone(MOCK_EVENT_TYPES));
-	const data = await request('/event-types');
+	const data = await request('/event-types', { resource: 'event-types' });
 	return data.data ?? data.eventTypes ?? [];
 }
 
@@ -63,6 +75,7 @@ export async function patchEventTypeDuration(eventTypeId, lengthInMinutes) {
 	}
 	const data = await request(`/event-types/${eventTypeId}`, {
 		method: 'PATCH',
+		resource: 'event-types',
 		body: { lengthInMinutes }
 	});
 	return data.data ?? data;
@@ -109,8 +122,8 @@ export async function getSlots({ eventTypeId, dateStr, durationMinutes = 30, tim
 		end: endTime,
 		timeZone
 	});
-	const data = await request(`/slots?${params}`);
-	const daySlots = data.data?.[dateStr] ?? [];
+	const data = await request(`/slots?${params}`, { resource: 'slots' });
+	const daySlots = data.data?.slots?.[dateStr] ?? data.data?.[dateStr] ?? [];
 	return daySlots.map((s) => ({ time: s.time ?? s.start, label: formatTime(s.time ?? s.start, timeZone) }));
 }
 
@@ -165,7 +178,7 @@ function todayAt(hour, minute) {
 export async function getBookings({ status = 'upcoming' } = {}) {
 	if (!isConfigured) return mockDelay(structuredClone(MOCK_BOOKINGS));
 	const params = new URLSearchParams({ status });
-	const data = await request(`/bookings?${params}`);
+	const data = await request(`/bookings?${params}`, { resource: 'bookings' });
 	return (data.data ?? []).map((b) => ({
 		uid: b.uid,
 		title: b.title,
@@ -190,6 +203,7 @@ export async function createBooking({ eventTypeId, start, name, email, timeZone 
 	}
 	const data = await request('/bookings', {
 		method: 'POST',
+		resource: 'bookings',
 		body: {
 			start,
 			eventTypeId,
@@ -204,6 +218,7 @@ export async function cancelBooking(uid, reason = 'Cancelled by barber') {
 	if (!isConfigured) return mockDelay({ uid, status: 'cancelled' });
 	const data = await request(`/bookings/${uid}/cancel`, {
 		method: 'POST',
+		resource: 'bookings',
 		body: { cancellationReason: reason }
 	});
 	return data.data ?? data;
@@ -227,22 +242,48 @@ const MOCK_SCHEDULE = {
 	]
 };
 
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const DAY_NUMBER_BY_NAME = Object.fromEntries(DAY_NAMES.map((name, i) => [name, i]));
+const CANONICAL_DAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
 export async function getAvailabilitySchedule(scheduleId) {
 	if (!isConfigured) return mockDelay(structuredClone(MOCK_SCHEDULE));
-	const data = await request(`/schedules/${scheduleId}`);
-	return data.data ?? data;
+
+	const data = await request(`/schedules/${scheduleId}`, { resource: 'schedules' });
+	const schedule = data.data ?? data;
+
+	// The API groups consecutive days that share the same hours, e.g.
+	// [{ days: ['Monday','Tuesday'], startTime: '09:00', endTime: '17:00' }].
+	// The UI wants one row per day, so expand that back out.
+	const byDay = new Map();
+	for (const group of schedule.availability ?? []) {
+		for (const day of group.days) {
+			byDay.set(day, { startTime: group.startTime, endTime: group.endTime });
+		}
+	}
+
+	const availability = CANONICAL_DAY_ORDER.map((day) => ({
+		day,
+		enabled: byDay.has(day),
+		startTime: byDay.get(day)?.startTime ?? '09:00',
+		endTime: byDay.get(day)?.endTime ?? '17:00'
+	}));
+
+	return { ...schedule, availability };
 }
 
 /** @param {number|string} scheduleId @param {Array<{day:string,enabled:boolean,startTime:string,endTime:string}>} availability */
 export async function updateAvailabilitySchedule(scheduleId, availability) {
 	if (!isConfigured) return mockDelay({ id: scheduleId, availability });
 
+	// The API expects numeric weekdays (0 = Sunday .. 6 = Saturday), not day names.
 	const grouped = availability
 		.filter((d) => d.enabled)
-		.map((d) => ({ days: [d.day], startTime: d.startTime, endTime: d.endTime }));
+		.map((d) => ({ days: [DAY_NUMBER_BY_NAME[d.day]], startTime: d.startTime, endTime: d.endTime }));
 
 	const data = await request(`/schedules/${scheduleId}`, {
 		method: 'PATCH',
+		resource: 'schedules',
 		body: { availability: grouped }
 	});
 	return data.data ?? data;

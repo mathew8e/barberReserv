@@ -19,6 +19,8 @@
 
 <svelte:head>
 	<title>Barber Dashboard</title>
+	<link rel="manifest" href="/manifest-barber.webmanifest" />
+	<meta name="apple-mobile-web-app-title" content="BarberReserv" />
 </svelte:head>
 
 <div class="mx-auto flex min-h-screen max-w-md flex-col bg-charcoal-950">
