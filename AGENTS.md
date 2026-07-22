@@ -7,8 +7,9 @@ Context for AI coding agents working in this repo. Read this before making chang
 A PoC for a solo barber, built on a shared Cal.com headless backend, with two
 independent front ends in one SvelteKit app:
 
-- **`/barber`** — mobile-first barber dashboard (bookings, customer loyalty
-  punch cards, availability, profile). Installable to the iOS home screen.
+- **`/barber`** — mobile-first barber dashboard (calendar of reservations,
+  customer loyalty punch cards, services + availability, profile). Installable
+  to the iOS home screen.
 - **`/book`** — public customer booking site (service → date/time → confirm).
   Also installable to the iOS home screen, separately from `/barber`.
 
@@ -29,7 +30,7 @@ Both are static SPA routes in the same build; there is no server runtime.
 | `src/lib/cal.js` | All Cal.com v2 API calls. Falls back to deterministic mock data when `VITE_CALCOM_API_KEY` is unset (`isConfigured` flag). |
 | `src/lib/stores.js` | Mock "database" (Svelte stores) for customers, loyalty stamps, mock accounts, barber profile — stands in for Supabase/a real DB. |
 | `src/routes/barber/+page.svelte` | Barber dashboard shell + bottom tab nav, switches between 4 view components. |
-| `src/lib/components/barber/*.svelte` | One component per tab: `BookingsView`, `CustomersView`, `AvailabilityView`, `ProfileView`. |
+| `src/lib/components/barber/*.svelte` | One component per tab: `HomeView` (calendar day-picker + that day's reservations), `CustomersView`, `EventsView` (create/edit services + working hours, merged), `ProfileView`. |
 | `src/routes/book/+page.svelte` | Public booking wizard (3 steps + success screen). |
 | `src/lib/components/book/CalendarGrid.svelte` | Hand-built minimalist month calendar used by the booking wizard. |
 | `.env.example` | Documents the real env vars — copy to `.env` to go live against Cal.com. |
@@ -53,10 +54,11 @@ loading, since nothing threw visibly) — don't regress them:
    of `{ days: ["Monday","Tuesday"], startTime, endTime }` groups (already
    `HH:mm` strings, not ISO datetimes), not one entry per day. `cal.js`
    expands this into a flat 7-day list for the UI.
-4. **`PATCH /schedules/{id}` wants numeric weekdays** (`0`=Sunday..`6`=Saturday)
-   in the `days` array on write, even though `GET` returns day *names* on
-   read. `cal.js` converts both directions — see `DAY_NUMBER_BY_NAME` /
-   `CANONICAL_DAY_ORDER`.
+4. **`PATCH /schedules/{id}` wants day *names*** (`Monday`..`Sunday`) in the
+   `days` array on write, same as what `GET` returns on read — no numeric
+   conversion. (An earlier version of this doc claimed the opposite; the
+   live API's `400` validation error is the source of truth here — see
+   `CANONICAL_DAY_ORDER` in `cal.js`.)
 5. **Every fetch has try/catch with a visible error + Retry button.** Do not
    add a fetch call without one — an uncaught rejection just leaves the UI
    spinning forever with no signal to the user.

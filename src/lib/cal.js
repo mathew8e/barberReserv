@@ -81,6 +81,26 @@ export async function patchEventTypeDuration(eventTypeId, lengthInMinutes) {
 	return data.data ?? data;
 }
 
+function slugify(title) {
+	return title.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+/** Create a new service (Cal.com event type) with a name and length in minutes. */
+export async function createEventType({ title, lengthInMinutes }) {
+	const slug = slugify(title);
+	if (!isConfigured) {
+		const created = { id: Date.now(), title, slug, lengthInMinutes, description: '' };
+		MOCK_EVENT_TYPES.push(created);
+		return mockDelay(created);
+	}
+	const data = await request('/event-types', {
+		method: 'POST',
+		resource: 'event-types',
+		body: { title, slug, lengthInMinutes }
+	});
+	return data.data ?? data;
+}
+
 // ---------------------------------------------------------------------------
 // Slots
 // ---------------------------------------------------------------------------
@@ -128,8 +148,8 @@ export async function getSlots({ eventTypeId, dateStr, durationMinutes = 30, tim
 }
 
 function formatTime(iso, timeZone) {
-	return new Date(iso).toLocaleTimeString('en-US', {
-		hour: 'numeric',
+	return new Date(iso).toLocaleTimeString('cs-CZ', {
+		hour: '2-digit',
 		minute: '2-digit',
 		timeZone
 	});
@@ -242,8 +262,6 @@ const MOCK_SCHEDULE = {
 	]
 };
 
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const DAY_NUMBER_BY_NAME = Object.fromEntries(DAY_NAMES.map((name, i) => [name, i]));
 const CANONICAL_DAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 export async function getAvailabilitySchedule(scheduleId) {
@@ -276,10 +294,11 @@ export async function getAvailabilitySchedule(scheduleId) {
 export async function updateAvailabilitySchedule(scheduleId, availability) {
 	if (!isConfigured) return mockDelay({ id: scheduleId, availability });
 
-	// The API expects numeric weekdays (0 = Sunday .. 6 = Saturday), not day names.
+	// The API expects day names (Monday..Sunday) in the days array on write,
+	// same as what GET returns on read — no numeric conversion needed.
 	const grouped = availability
 		.filter((d) => d.enabled)
-		.map((d) => ({ days: [DAY_NUMBER_BY_NAME[d.day]], startTime: d.startTime, endTime: d.endTime }));
+		.map((d) => ({ days: [d.day], startTime: d.startTime, endTime: d.endTime }));
 
 	const data = await request(`/schedules/${scheduleId}`, {
 		method: 'PATCH',

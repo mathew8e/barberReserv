@@ -1,13 +1,13 @@
 <script>
-	import { CalendarDays, Users, Clock, CircleUser } from 'lucide-svelte';
+	import { CalendarDays, Users, CalendarClock, CircleUser } from 'lucide-svelte';
 
 	let { active = $bindable() } = $props();
 
 	const tabs = [
-		{ id: 'bookings', label: 'Bookings', icon: CalendarDays },
-		{ id: 'customers', label: 'Customers', icon: Users },
-		{ id: 'availability', label: 'Hours', icon: Clock },
-		{ id: 'profile', label: 'Profile', icon: CircleUser }
+		{ id: 'home', label: 'Domů', icon: CalendarDays },
+		{ id: 'customers', label: 'Zákazníci', icon: Users },
+		{ id: 'events', label: 'Služby', icon: CalendarClock },
+		{ id: 'profile', label: 'Profil', icon: CircleUser }
 	];
 </script>
 

@@ -104,8 +104,7 @@ export function signOut() {
 export const barberProfile = writable({
 	shopName: "Marcus' Barbershop",
 	barberName: 'Marcus Webb',
-	address: '118 Elm Street, Riverside',
-	slotDurationMinutes: 30
+	address: '118 Elm Street, Riverside'
 });
 
 /** Locally-tracked completion state for today's bookings (Cal.com has no "completed" status). */

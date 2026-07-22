@@ -1,16 +1,16 @@
 <script>
 	import BottomNav from '$lib/components/barber/BottomNav.svelte';
-	import BookingsView from '$lib/components/barber/BookingsView.svelte';
+	import HomeView from '$lib/components/barber/HomeView.svelte';
 	import CustomersView from '$lib/components/barber/CustomersView.svelte';
-	import AvailabilityView from '$lib/components/barber/AvailabilityView.svelte';
+	import EventsView from '$lib/components/barber/EventsView.svelte';
 	import ProfileView from '$lib/components/barber/ProfileView.svelte';
 
-	let active = $state('bookings');
+	let active = $state('home');
 
 	const views = {
-		bookings: BookingsView,
+		home: HomeView,
 		customers: CustomersView,
-		availability: AvailabilityView,
+		events: EventsView,
 		profile: ProfileView
 	};
 
@@ -18,7 +18,7 @@
 </script>
 
 <svelte:head>
-	<title>Barber Dashboard</title>
+	<title>Přehled holiče</title>
 	<link rel="manifest" href="/manifest-barber.webmanifest" />
 	<meta name="apple-mobile-web-app-title" content="BarberReserv" />
 </svelte:head>

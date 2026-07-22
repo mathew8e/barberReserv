@@ -5,7 +5,7 @@
 	import CalendarGrid from '$lib/components/book/CalendarGrid.svelte';
 	import { Scissors, Sparkles, ChevronLeft, Loader2, Check, ShieldCheck, AlertTriangle } from 'lucide-svelte';
 
-	const STEP_LABELS = ['Service', 'Time', 'Confirm'];
+	const STEP_LABELS = ['Služba', 'Čas', 'Potvrzení'];
 	const ICONS = { haircut: Scissors, 'beard-grooming': Sparkles, 'cut-beard-combo': Scissors };
 
 	let step = $state(1);
@@ -109,12 +109,12 @@
 	function formatDate(iso) {
 		if (!iso) return '';
 		const [y, m, d] = iso.split('-').map(Number);
-		return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+		return new Date(y, m - 1, d).toLocaleDateString('cs-CZ', { weekday: 'long', month: 'long', day: 'numeric' });
 	}
 </script>
 
 <svelte:head>
-	<title>Book an appointment — {$barberProfile.shopName}</title>
+	<title>Rezervace termínu — {$barberProfile.shopName}</title>
 	<link rel="manifest" href="/manifest-book.webmanifest" />
 	<meta name="apple-mobile-web-app-title" content={$barberProfile.shopName} />
 </svelte:head>
@@ -148,7 +148,7 @@
 
 	{#if step > 1 && step < 4}
 		<button type="button" class="mb-4 flex items-center gap-1 text-sm text-charcoal-400" onclick={() => (step -= 1)}>
-			<ChevronLeft size={16} /> Back
+			<ChevronLeft size={16} /> Zpět
 		</button>
 	{/if}
 
@@ -159,9 +159,9 @@
 			{:else if servicesError}
 				<div class="panel flex flex-col items-center gap-3 px-4 py-10 text-center">
 					<AlertTriangle size={22} class="text-brass-400" />
-					<p class="text-sm text-parchment">Couldn't load services</p>
+					<p class="text-sm text-parchment">Služby se nepodařilo načíst</p>
 					<p class="text-xs text-charcoal-500">{servicesError}</p>
-					<button type="button" class="btn-ghost mt-1" onclick={loadServices}>Retry</button>
+					<button type="button" class="btn-ghost mt-1" onclick={loadServices}>Zkusit znovu</button>
 				</div>
 			{:else}
 				{#each services as service (service.id)}
@@ -186,7 +186,7 @@
 	{:else if step === 2}
 		<div class="space-y-5">
 			<p class="text-sm text-charcoal-500">
-				Booking <span class="text-parchment">{selectedService.title}</span> · {selectedService.lengthInMinutes} min
+				Rezervace <span class="text-parchment">{selectedService.title}</span> · {selectedService.lengthInMinutes} min
 			</p>
 
 			<CalendarGrid bind:selected={selectedDate} />
@@ -199,12 +199,12 @@
 					{:else if slotsError}
 						<div class="panel flex flex-col items-center gap-3 px-4 py-8 text-center">
 							<AlertTriangle size={22} class="text-brass-400" />
-							<p class="text-sm text-parchment">Couldn't load times</p>
+							<p class="text-sm text-parchment">Časy se nepodařilo načíst</p>
 							<p class="text-xs text-charcoal-500">{slotsError}</p>
-							<button type="button" class="btn-ghost mt-1" onclick={loadSlots}>Retry</button>
+							<button type="button" class="btn-ghost mt-1" onclick={loadSlots}>Zkusit znovu</button>
 						</div>
 					{:else if slots.length === 0}
-						<p class="py-6 text-center text-sm text-charcoal-500">No open slots this day — try another date.</p>
+						<p class="py-6 text-center text-sm text-charcoal-500">Tento den nejsou volné termíny — zkuste jiné datum.</p>
 					{:else}
 						<div class="grid grid-cols-3 gap-2">
 							{#each slots as slot (slot.time)}
@@ -226,7 +226,7 @@
 				</div>
 
 				<button type="button" class="btn-brass w-full" disabled={!selectedSlot} onclick={goToConfirm}>
-					Continue
+					Pokračovat
 				</button>
 			{/if}
 		</div>
@@ -234,27 +234,27 @@
 		<form class="space-y-5" onsubmit={(e) => (e.preventDefault(), submitBooking())}>
 			<div class="panel space-y-1 px-4 py-3 text-sm">
 				<p class="text-parchment">{selectedService.title}</p>
-				<p class="text-charcoal-500">{formatDate(selectedDate)} at {selectedSlot?.label}</p>
+				<p class="text-charcoal-500">{formatDate(selectedDate)} v {selectedSlot?.label}</p>
 			</div>
 
 			<div class="space-y-3">
 				<label class="block">
-					<span class="mb-1 block text-xs text-charcoal-500">Full name</span>
+					<span class="mb-1 block text-xs text-charcoal-500">Celé jméno</span>
 					<input
 						type="text"
 						required
 						bind:value={name}
-						placeholder="Jamie Fox"
+						placeholder="Jan Novák"
 						class="w-full rounded-lg border border-charcoal-700 bg-charcoal-800 px-3 py-2.5 text-sm text-parchment placeholder:text-charcoal-600 focus:border-brass-400 focus:outline-none"
 					/>
 				</label>
 				<label class="block">
-					<span class="mb-1 block text-xs text-charcoal-500">Email</span>
+					<span class="mb-1 block text-xs text-charcoal-500">E-mail</span>
 					<input
 						type="email"
 						required
 						bind:value={email}
-						placeholder="jamie@example.com"
+						placeholder="jan@example.com"
 						class="w-full rounded-lg border border-charcoal-700 bg-charcoal-800 px-3 py-2.5 text-sm text-parchment placeholder:text-charcoal-600 focus:border-brass-400 focus:outline-none"
 					/>
 				</label>
@@ -263,8 +263,8 @@
 			<label class="panel flex items-start gap-3 px-4 py-3 text-sm">
 				<input type="checkbox" bind:checked={wantsAccount} class="mt-0.5 h-4 w-4 accent-brass-400" />
 				<span>
-					<span class="block text-parchment">Create an account to earn loyalty stamps</span>
-					<span class="block text-xs text-charcoal-500">Track your visits and unlock a free haircut every 9th cut.</span>
+					<span class="block text-parchment">Vytvořit účet a sbírat věrnostní razítka</span>
+					<span class="block text-xs text-charcoal-500">Sledujte své návštěvy a získejte stříhání zdarma každé 9. stříhání.</span>
 				</span>
 			</label>
 
@@ -273,9 +273,9 @@
 			{/if}
 			<button type="submit" class="btn-brass w-full" disabled={submitting}>
 				{#if submitting}
-					<Loader2 size={16} class="animate-spin" /> Booking…
+					<Loader2 size={16} class="animate-spin" /> Rezervuji…
 				{:else}
-					Confirm Appointment
+					Potvrdit rezervaci
 				{/if}
 			</button>
 		</form>
@@ -284,14 +284,14 @@
 			<span class="flex h-14 w-14 items-center justify-center rounded-full bg-pine-700 text-parchment">
 				<Check size={26} />
 			</span>
-			<p class="font-serif text-xl text-parchment">You're booked!</p>
+			<p class="font-serif text-xl text-parchment">Máte rezervováno!</p>
 			<p class="text-sm text-charcoal-500">
-				{selectedService.title} · {formatDate(selectedDate)} at {selectedSlot?.label}
+				{selectedService.title} · {formatDate(selectedDate)} v {selectedSlot?.label}
 			</p>
 			{#if wantsAccount}
-				<p class="flex items-center gap-1.5 text-xs text-brass-300"><ShieldCheck size={14} /> Loyalty account created for {email}</p>
+				<p class="flex items-center gap-1.5 text-xs text-brass-300"><ShieldCheck size={14} /> Věrnostní účet vytvořen pro {email}</p>
 			{/if}
-			<button type="button" class="btn-ghost mt-4" onclick={startOver}>Book another appointment</button>
+			<button type="button" class="btn-ghost mt-4" onclick={startOver}>Rezervovat další termín</button>
 		</div>
 	{/if}
 </div>

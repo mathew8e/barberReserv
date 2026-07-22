@@ -10,7 +10,7 @@
 
 	let viewDate = $state(new Date(today.getFullYear(), today.getMonth(), 1));
 
-	let monthLabel = $derived(viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }));
+	let monthLabel = $derived(viewDate.toLocaleDateString('cs-CZ', { month: 'long', year: 'numeric' }));
 	let weeks = $derived(buildWeeks(viewDate));
 	let atMinMonth = $derived(viewDate.getFullYear() === today.getFullYear() && viewDate.getMonth() === today.getMonth());
 
@@ -59,7 +59,7 @@
 	</div>
 
 	<div class="grid grid-cols-7 gap-1 text-center text-[11px] text-charcoal-500">
-		{#each ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as label}
+		{#each ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'] as label}
 			<span class="py-1">{label}</span>
 		{/each}
 	</div>

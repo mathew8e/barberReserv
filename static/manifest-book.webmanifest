@@ -1,7 +1,7 @@
 {
-	"name": "Marcus' Barbershop — Book Online",
-	"short_name": "Book a Cut",
-	"description": "Book an appointment and track your loyalty stamps.",
+	"name": "Marcus' Barbershop — Rezervace online",
+	"short_name": "Rezervace",
+	"description": "Rezervujte si termín a sledujte věrnostní razítka.",
 	"id": "/book",
 	"start_url": "/book",
 	"scope": "/",

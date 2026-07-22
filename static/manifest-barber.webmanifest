@@ -1,7 +1,7 @@
 {
-	"name": "BarberReserv — Barber Dashboard",
+	"name": "BarberReserv — Přehled holiče",
 	"short_name": "BarberReserv",
-	"description": "Manage bookings, customers, and availability.",
+	"description": "Spravujte rezervace, zákazníky a dostupnost.",
 	"id": "/barber",
 	"start_url": "/barber",
 	"scope": "/",

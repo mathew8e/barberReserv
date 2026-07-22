@@ -6,18 +6,18 @@
 	let selectedCustomer = $derived($customerList.find((c) => c.id === selectedId) ?? null);
 
 	function relativeVisit(dateStr) {
-		if (!dateStr) return 'New customer';
+		if (!dateStr) return 'Nový zákazník';
 		const days = Math.floor((Date.now() - new Date(dateStr).getTime()) / 86_400_000);
-		if (days <= 0) return 'Visited today';
-		if (days === 1) return 'Visited yesterday';
-		return `Visited ${days}d ago`;
+		if (days <= 0) return 'Navštívil dnes';
+		if (days === 1) return 'Navštívil včera';
+		return `Navštívil před ${days} dny`;
 	}
 </script>
 
 <div class="space-y-5">
 	<div>
-		<p class="font-serif text-2xl text-parchment">Customers</p>
-		<p class="text-sm text-charcoal-500">{$customerList.length} in your loyalty book</p>
+		<p class="font-serif text-2xl text-parchment">Zákazníci</p>
+		<p class="text-sm text-charcoal-500">{$customerList.length} ve vaší věrnostní knize</p>
 	</div>
 
 	<ul class="panel divide-y divide-charcoal-700/60">
@@ -76,8 +76,8 @@
 
 			<div class="rounded-xl2 border border-wood-500/40 bg-gradient-to-br from-wood-900 to-charcoal-900 p-5 shadow-felt">
 				<div class="mb-4 flex items-center justify-between">
-					<p class="font-serif text-lg text-brass-300">Punch Card</p>
-					<p class="text-xs text-parchment/70">9th haircut free</p>
+					<p class="font-serif text-lg text-brass-300">Razítková karta</p>
+					<p class="text-xs text-parchment/70">9. stříhání zdarma</p>
 				</div>
 				<div class="grid grid-cols-4 gap-3">
 					{#each Array(STAMPS_FOR_REWARD) as _, i}
@@ -99,14 +99,14 @@
 
 				{#if selectedCustomer.rewardsEarned > 0}
 					<div class="mt-4 flex items-center justify-between rounded-xl bg-brass-400/10 px-3 py-2 text-sm text-brass-300">
-						<span class="flex items-center gap-2"><Gift size={16} /> {selectedCustomer.rewardsEarned} free haircut{selectedCustomer.rewardsEarned > 1 ? 's' : ''} earned</span>
-						<button type="button" class="text-xs font-semibold underline" onclick={() => redeemReward(selectedCustomer.id)}>Redeem</button>
+						<span class="flex items-center gap-2"><Gift size={16} /> Získáno stříhání zdarma: {selectedCustomer.rewardsEarned}×</span>
+						<button type="button" class="text-xs font-semibold underline" onclick={() => redeemReward(selectedCustomer.id)}>Uplatnit</button>
 					</div>
 				{/if}
 			</div>
 
 			<button type="button" class="btn-brass mt-5 w-full" onclick={() => addStamp(selectedCustomer.id)}>
-				<Scissors size={16} /> +1 Add Stamp
+				<Scissors size={16} /> +1 razítko
 			</button>
 		</div>
 	</div>
