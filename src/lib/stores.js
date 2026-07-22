@@ -102,9 +102,9 @@ export function signOut() {
 // ---------------------------------------------------------------------------
 
 export const barberProfile = writable({
-	shopName: "Marcus' Barbershop",
-	barberName: 'Marcus Webb',
-	address: '118 Elm Street, Riverside'
+	shopName: 'Desert Bloom Saloon',
+	barberName: 'Maťěj Hoffman',
+	address: 'Sady Pětatřicátníků 18, 301 00 Plzeň'
 });
 
 /** Locally-tracked completion state for today's bookings (Cal.com has no "completed" status). */
