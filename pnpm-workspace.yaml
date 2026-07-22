@@ -1,0 +1,5 @@
+allowBuilds:
+  esbuild: false
+minimumReleaseAgeExclude:
+  - '@sveltejs/kit@2.69.0'
+  - vercel@56.5.0
